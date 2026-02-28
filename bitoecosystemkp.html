@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bito TMA Generator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React and Babel for running JSX in browser -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Telegram WebApp Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-area { 
+                display: block !important; 
+                width: 100% !important; 
+                margin: 0 !important; 
+                padding: 1cm !important;
+                box-shadow: none !important;
+            }
+            body { background: white; }
+        }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Ikonkalarni olish (Lucide CDN orqali)
+        const Icon = ({ name, size = 16, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} className={className} style={{width: size, height: size}}></i>;
+        };
+
+        function App() {
+            useEffect(() => {
+                if (window.Telegram && window.Telegram.WebApp) {
+                    const tg = window.Telegram.WebApp;
+                    tg.ready();
+                    tg.expand();
+                }
+            }, []);
+
+            const [activeTab, setActiveTab] = useState('edit');
+            const [senderName, setSenderName] = useState('Alisher Rustamov');
+            const [senderPosition, setSenderPosition] = useState('Loyiha menejeri');
+            const [clientName, setClientName] = useState('Azizbek Karimov');
+            const [clientCompany, setClientCompany] = useState('Orient Logistics MChJ');
+            const [website, setWebsite] = useState('https://bito.uz/');
+            const [phoneNumber, setPhoneNumber] = useState('+998 (90) 123-45-67');
+            const [address, setAddress] = useState('Bunyodkor Avenue 41, Chilonzor, Tashkent, Uzbekistan');
+
+            const [pricingData, setPricingData] = useState([
+                { id: 1, service: "Litsenziya va o'rnatish", duration: "15 kun", price: 10000000 },
+                { id: 2, service: "ERP/CRM Dasturiy ta'minot", duration: "30 kun", price: 120000000 },
+                { id: 3, service: "Xodimlarni o'qitish", duration: "10 kun", price: 15000000 },
+            ]);
+
+            const handlePriceChange = (id, field, value) => {
+                setPricingData(prev => prev.map(item => item.id === id ? { ...item, [field]: value } : item));
+            };
+
+            const addPricingRow = () => {
+                setPricingData([...pricingData, { id: Date.now(), service: "Yangi xizmat", duration: "0 kun", price: 0 }]);
+            };
+
+            const removePricingRow = (id) => setPricingData(pricingData.filter(item => item.id !== id));
+            const calculateTotal = () => pricingData.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+            const formatCurrency = (amount) => new Intl.NumberFormat('uz-UZ').format(amount) + " UZS";
+
+            const handlePrint = () => {
+                setActiveTab('preview');
+                setTimeout(() => { window.print(); }, 500);
+            };
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    {/* Header */}
+                    <div className="no-print bg-white border-b p-4 sticky top-0 z-50 flex justify-between items-center shadow-sm">
+                        <h1 className="font-bold text-[#142d55] flex items-center gap-2 text-sm sm:text-base">
+                            <span className="bg-[#142d55] text-white px-1.5 py-0.5 rounded text-[10px]">BITO</span>
+                            TMA Generator
+                        </h1>
+                        <div className="flex bg-gray-100 p-1 rounded-lg">
+                            <button onClick={() => setActiveTab('edit')} className={`px-3 py-1.5 rounded-md text-xs transition-all ${activeTab === 'edit' ? 'bg-white shadow font-bold text-[#142d55]' : 'text-gray-500'}`}>Tahrirlash</button>
+                            <button onClick={() => setActiveTab('preview')} className={`px-3 py-1.5 rounded-md text-xs transition-all ${activeTab === 'preview' ? 'bg-white shadow font-bold text-[#142d55]' : 'text-gray-500'}`}>Preview</button>
+                        </div>
+                    </div>
+
+                    <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+                        {/* Edit Panel */}
+                        <div className={`no-print p-4 space-y-4 ${activeTab !== 'edit' ? 'hidden md:block md:w-1/3 border-r overflow-y-auto' : 'w-full overflow-y-auto pb-24'}`}>
+                            <div className="bg-white p-4 rounded-xl shadow-sm border space-y-3">
+                                <h3 className="text-[10px] font-bold text-gray-400 uppercase">Shaxsiy ma'lumotlar</h3>
+                                <input type="text" placeholder="Ism familiya" value={senderName} onChange={e => setSenderName(e.target.value)} className="w-full p-2 bg-gray-50 border rounded-lg text-sm outline-none" />
+                                <input type="text" placeholder="Lavozim" value={senderPosition} onChange={e => setSenderPosition(e.target.value)} className="w-full p-2 bg-gray-50 border rounded-lg text-sm outline-none" />
+                            </div>
+
+                            <div className="bg-white p-4 rounded-xl shadow-sm border space-y-3">
+                                <h3 className="text-[10px] font-bold text-gray-400 uppercase">Mijoz ma'lumotlari</h3>
+                                <input type="text" placeholder="Mijoz ismi" value={clientName} onChange={e => setClientName(e.target.value)} className="w-full p-2 bg-gray-50 border rounded-lg text-sm outline-none" />
+                                <input type="text" placeholder="Kompaniya nomi" value={clientCompany} onChange={e => setClientCompany(e.target.value)} className="w-full p-2 bg-gray-50 border rounded-lg text-sm outline-none" />
+                            </div>
+
+                            <div className="bg-white p-4 rounded-xl shadow-sm border space-y-3">
+                                <h3 className="text-[10px] font-bold text-gray-400 uppercase">Aloqa</h3>
+                                <input type="text" value={website} onChange={e => setWebsite(e.target.value)} className="w-full p-2 bg-gray-50 border rounded-lg text-sm outline-none" />
+                                <input type="text" value={phoneNumber} onChange={e => setPhoneNumber(e.target.value)} className="w-full p-2 bg-gray-50 border rounded-lg text-sm outline-none" />
+                                <textarea value={address} onChange={e => setAddress(e.target.value)} className="w-full p-2 bg-gray-50 border rounded-lg text-sm outline-none" rows="2" />
+                            </div>
+
+                            <div className="bg-white p-4 rounded-xl shadow-sm border">
+                                <div className="flex justify-between items-center mb-3">
+                                    <h3 className="text-[10px] font-bold text-gray-400 uppercase">Narxlar</h3>
+                                    <button onClick={addPricingRow} className="text-blue-600 text-[10px] font-bold uppercase">+ Qo'shish</button>
+                                </div>
+                                <div className="space-y-2">
+                                    {pricingData.map((item) => (
+                                        <div key={item.id} className="p-2 border rounded-lg bg-gray-50 text-xs">
+                                            <input type="text" value={item.service} onChange={(e) => handlePriceChange(item.id, 'service', e.target.value)} className="w-full font-bold bg-transparent mb-1 outline-none" />
+                                            <div className="flex gap-2">
+                                                <input type="text" value={item.duration} onChange={(e) => handlePriceChange(item.id, 'duration', e.target.value)} className="w-1/3 p-1 border rounded" />
+                                                <input type="number" value={item.price} onChange={(e) => handlePriceChange(item.id, 'price', e.target.value)} className="w-2/3 p-1 border rounded" />
+                                                <button onClick={() => removePricingRow(item.id)} className="text-red-400 font-bold px-1">×</button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Preview Panel */}
+                        <div className={`flex-1 p-4 md:p-10 flex justify-center bg-gray-200 overflow-y-auto ${activeTab !== 'preview' ? 'hidden md:flex' : 'block'}`}>
+                            <div className="print-area bg-white w-full max-w-[210mm] shadow-xl p-8 sm:p-12 min-h-[297mm] text-[10pt]">
+                                <div className="text-center mb-10">
+                                    <h1 className="text-3xl font-black"><span className="text-[#142d55]">Bito</span> <span className="text-[#28783c]">ecosystem</span></h1>
+                                    <div className="h-0.5 w-16 bg-[#28783c] mx-auto mt-2"></div>
+                                    <p className="mt-4 font-bold text-gray-400 tracking-widest uppercase text-[8pt]">Tijoriy Taklif</p>
+                                </div>
+
+                                <div className="flex justify-between text-[8pt] mb-8 border-y py-3 border-gray-100 italic">
+                                    <div><p className="text-gray-400 not-italic">Kimdan:</p><b>{senderName}</b><br/>{senderPosition}</div>
+                                    <div className="text-right"><p className="text-gray-400 not-italic">Kimga:</p><b>{clientName}</b><br/>{clientCompany}</div>
+                                </div>
+
+                                <div className="space-y-6">
+                                    <section>
+                                        <h3 className="text-[#142d55] font-bold border-l-4 border-[#28783c] pl-2 mb-2 text-sm">Loyihaga kirish</h3>
+                                        <p className="text-gray-700 text-sm">Hurmatli {clientName}, <strong>{clientCompany}</strong> uchun maxsus ishlab chiqilgan raqamli transformatsiya yechimlarini taqdim etamiz.</p>
+                                    </section>
+
+                                    <section>
+                                        <h3 className="text-[#142d55] font-bold border-l-4 border-[#28783c] pl-2 mb-3 text-sm">Investitsiya</h3>
+                                        <table className="w-full text-[9pt] border-collapse">
+                                            <thead>
+                                                <tr className="bg-[#142d55] text-white">
+                                                    <th className="p-2 text-left">Xizmat</th>
+                                                    <th className="p-2 text-center">Muddat</th>
+                                                    <th className="p-2 text-right">Narxi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {pricingData.map((item) => (
+                                                    <tr key={item.id} className="border-b border-gray-100">
+                                                        <td className="p-2">{item.service}</td>
+                                                        <td className="p-2 text-center text-gray-500">{item.duration}</td>
+                                                        <td className="p-2 text-right">{formatCurrency(item.price)}</td>
+                                                    </tr>
+                                                ))}
+                                                <tr className="bg-gray-50 font-bold">
+                                                    <td colSpan="2" className="p-2 text-right">Jami:</td>
+                                                    <td className="p-2 text-right text-[#142d55]">{formatCurrency(calculateTotal())}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </section>
+
+                                    <section className="pt-8">
+                                        <div className="bg-[#142d55] p-5 rounded-lg text-white flex flex-col sm:flex-row justify-between items-center text-[9pt]">
+                                            <div className="space-y-1">
+                                                <p>🌐 {website}</p>
+                                                <p>📞 {phoneNumber}</p>
+                                                <p className="opacity-70">📍 {address}</p>
+                                            </div>
+                                            <div className="text-center sm:text-right border-t sm:border-t-0 sm:border-l border-white/20 pt-3 sm:pt-0 sm:pl-5 w-full sm:w-auto mt-3 sm:mt-0">
+                                                <p className="font-bold text-base">{senderName}</p>
+                                                <p className="text-[#28783c] font-bold">{senderPosition}</p>
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Bottom Button */}
+                    <div className="no-print fixed bottom-0 left-0 right-0 bg-white border-t p-4 z-50">
+                        <button onClick={handlePrint} className="w-full bg-[#28783c] text-white py-3 rounded-xl font-bold active:scale-95 transition-transform shadow-lg">
+                            PDF Yuklash
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
